@@ -13,7 +13,20 @@ use App\Http\Controllers\Admin\UserController as AdminUserController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'active.user', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+    Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('cities', CityController::class);
+    Route::resource('companies', CompanyController::class);
+    Route::resource('buses', BusController::class);
+    Route::resource('trips', TripController::class);
+    Route::resource('bookings', BookingController::class)->only(['index', 'show']);
+    Route::resource('users', UserController::class)->only(['index', 'show']);
+    Route::resource('outbox', OutboxMessageController::class)->only(['index']);
+    Route::resource('notifications', NotificationLogController::class)->only(['index']);
+    Route::resource('audits', AuditLogController::class)->only(['index']);
+    Route::resource('payments', PaymentController::class);
+    Route::resource('tickets', TicketController::class)->only(['index']);
+    Route::resource('cancellations', CancellationRequestController::class)->only(['index']);
+
     Route::resource('cities', AdminCityController::class)->except('show');
     Route::resource('companies', AdminCompanyController::class)->except('show');
     Route::resource('buses', AdminBusController::class)->except('show');

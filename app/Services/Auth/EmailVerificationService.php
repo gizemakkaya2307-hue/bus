@@ -82,6 +82,7 @@ class EmailVerificationService
             }
 
             event(new UserVerificationCodeSent($user, $verificationCode));
+                event(new \App\Events\Auth\EmailVerificationCodeSent($user, $verificationCode));
 
             DB::afterCommit(function () use ($user, $plainCode, $verificationCode): void {
                 SendEmailVerificationCodeJob::dispatch(
@@ -184,6 +185,7 @@ class EmailVerificationService
             ]);
 
             event(new UserActivated($user->fresh()));
+            event(new \App\Events\Auth\EmailVerifiedSuccessfully($user->fresh()));
 
             return $user->fresh();
         });

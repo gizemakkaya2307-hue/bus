@@ -14,6 +14,9 @@ return [
         'payment' => env('KAFKA_TOPIC_PAYMENT', 'payment-events'),
         'ticket' => env('KAFKA_TOPIC_TICKET', 'ticket-events'),
         'notification' => env('KAFKA_TOPIC_NOTIFICATION', 'notification-events'),
-        'audit' => env('KAFKA_TOPIC_AUDIT', 'audit-events'),
+'audit' => env('KAFKA_TOPIC_AUDIT', 'audit-events'),
+        'seat' => env('KAFKA_TOPIC_SEAT', 'seat-events'),
+        'auth' => env('KAFKA_TOPIC_AUTH', 'auth-events'),
     ],
 ];
+

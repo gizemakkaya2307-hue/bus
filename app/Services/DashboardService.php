@@ -39,6 +39,8 @@ class DashboardService
                 'failed_notifications_count' => NotificationLog::query()
                     ->where('status', NotificationStatus::FAILED)
                     ->count(),
+                'today_tickets' => Ticket::query()->whereDate('created_at', today())->count(),
+                'active_locks' => SeatLock::query()->where('expires_at', '>', now())->count(),
                 'audit_logs_count' => AuditLog::count(),
                 'recent_bookings' => Booking::query()
                     ->with(['user', 'trip.company'])

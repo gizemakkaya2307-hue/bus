@@ -26,6 +26,16 @@
                 <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $metrics['tickets_count'] }}</p>
                 <p class="mt-2 text-xs text-slate-500">{{ $metrics['audit_logs_count'] }} audit kaydı</p>
             </div>
+<div class="stats-card">
+                <p class="text-sm text-slate-500">Bugün Bilet</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $metrics['today_tickets'] }}</p>
+                <p class="mt-2 text-xs text-slate-500">Satılan bilet sayısı</p>
+            </div>
+            <div class="stats-card">
+                <p class="text-sm text-slate-500">Aktif Kilit</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $metrics['active_locks'] }}</p>
+                <p class="mt-2 text-xs text-slate-500">Seat lock sayısı</p>
+            </div>
             <div class="stats-card">
                 <p class="text-sm text-slate-500">Toplam Gelir</p>
                 <p class="mt-3 text-3xl font-semibold text-slate-900">{{ number_format($metrics['revenue_total'], 0, ',', '.') }} TL</p>

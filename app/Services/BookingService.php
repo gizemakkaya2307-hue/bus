@@ -83,6 +83,7 @@ class BookingService
 
                 $booking = $booking->load(['trip.company', 'trip.originCity', 'trip.destinationCity', 'seatLocks.busSeat']);
                 event(new SeatHoldCreated($booking));
+                event(new \App\Events\Booking\SeatLocked($booking, array_map(fn ($selection) => (int) $selection['seat_id'], $seatSelections)));
 
                 return $booking;
             });

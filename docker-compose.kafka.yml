@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    hostname: zookeeper
+    container_name: otobus-zookeeper
+    ports:
+      - "2181:2181"
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    hostname: kafka
+    container_name: otobus-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "8082:8082"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: 'zookeeper:2181'
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_NAME_PLAINTEXT.plain.advertiser.security.protocol: PLAINTEXT
+      KAFKA_LISTENER_NAME_PLAINTEXT_HOST.plain.advertiser.security.protocol: PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: 'PLAINTEXT'
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_SCHEMA_REGISTRY_URL: 'http://schema-registry:8081'
+      KAFKA_LOG_RETENTION_HOURS: 168
+      KAFKA_KAFKA_REST_PROXY_OPTS: "-Xmx512m"
+      KAFKA_LISTENER_NAME_CONTROLLER.protocol: PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: 'CONTROLLER'
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_LOG_RETENTION_CHECK_INTERVAL_MS: 300000
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_ENABLE_KAFKA20_CONTROLLER: 'false'
+      KAFKA_CONTROLLER_SOCKET_TIMEOUT_MS: 30000
+      KAFKA_CONTROLLER_QUORUM_VOTER_CONNECTIONS_MAX: 10
+      KAFKA_CONTROLLER_ELECTION_TIMEOUT_MS: 1000
+
+  kafka-rest-proxy:
+    image: confluentinc/cp-kafka-rest:7.5.0
+    hostname: kafka-rest-proxy
+    container_name: otobus-kafka-rest-proxy
+    depends_on:
+      - kafka
+    ports:
+      - "8082:8082"
+    environment:
+      KAFKA_REST_PROXY_URL: 'http://kafka-rest-proxy:8082'
+      KAFKA_REST_PROXY_BOOTSTRAP_SERVERS: 'kafka:29092'
+      KAFKA_REST_PROXY_LISTENERS: 'http://0.0.0.0:8082'
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: otobus-kafka-ui
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: otobus
+      KAFKA_CLUSTERS_0_BOOTSTRAP_SERVERS: 'kafka:9092'
+      KAFKA_CLUSTERS_0_SCHEMA_REGISTRY: 'http://schema-registry:8081'
+    depends_on:
+      - kafka
+
